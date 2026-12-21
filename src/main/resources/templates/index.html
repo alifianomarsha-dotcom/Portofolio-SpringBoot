@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${profile.nama} + ' — Portofolio Backend & Spring Boot'">Portofolio</title>
+
+    <!-- Meta SEO, Open Graph & Twitter Card -->
+    <meta name="description" th:content="'Portofolio resmi ' + ${profile.nama} + ' (' + ${profile.programStudi} + ') — Pengembang Backend Java Spring Boot & RESTful API.'">
+    <meta name="theme-color" content="#070a14" id="metaThemeColor">
+    <meta property="og:type" content="website">
+    <meta property="og:title" th:content="${profile.nama} + ' — Portofolio Web & RESTful API'">
+    <meta property="og:description" th:content="${profile.deskripsi}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" th:content="${profile.nama} + ' — Portofolio Web & RESTful API'">
+    <meta name="twitter:description" th:content="${profile.deskripsi}">
+
+    <!-- Favicon Monogram SVG Inline -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f5df96'/%3E%3Cstop offset='100%25' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070a14'/%3E%3Crect x='3' y='3' width='58' height='58' rx='14' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='url(%23g)'%3EMA%3C/text%3E%3C/svg%3E">
+
+    <!-- Tipografi Modern -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Grid Bootstrap 5.3.3 & Stylesheet Utama (dengan cache-busting) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=4)}">
+
+    <!-- Terapkan tema awal sebelum render pertama untuk mencegah kedipan warna -->
+    <script>
+        (function () {
+            var saved = localStorage.getItem('portfolio-theme');
+            var sysLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+            var theme = saved || (sysLight ? 'light' : 'dark');
+            document.documentElement.setAttribute('data-theme', theme);
+            var meta = document.getElementById('metaThemeColor');
+            if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f3ec' : '#070a14');
+        })();
+    </script>
+</head>
+<body>
+
+<a href="#konten-utama" class="skip-link">Lewati ke konten utama</a>
+
+<!-- Garis Progres Gulir Atas -->
+<div class="scroll-progress-bar" aria-hidden="true">
+    <div class="scroll-progress-fill" id="scrollProgressFill"></div>
+</div>
+
+<!-- Latar Ambient Halus & Aura Kursor Tipis -->
+<div class="aurora-backdrop" aria-hidden="true">
+    <div class="aurora-orb aurora-orb-1"></div>
+    <div class="aurora-orb aurora-orb-2"></div>
+    <div class="aurora-orb aurora-orb-3"></div>
+</div>
+<div class="ambient-grid" aria-hidden="true"></div>
+<canvas id="ambient-canvas" aria-hidden="true"></canvas>
+<div class="cursor-aura" id="cursorAura" aria-hidden="true"></div>
+
+<!-- Navbar Mengambang -->
+<div class="navbar-wrapper">
+    <nav class="navbar navbar-expand-lg luxury-navbar" id="mainNavbar" aria-label="Navigasi utama">
+        <div class="container-fluid px-0">
+            <a class="brand-mark" href="#profil">
+                <span class="brand-monogram" aria-hidden="true">MA</span>
+                <span class="brand-name-text" th:text="${profile.nama}">Portofolio</span>
+            </a>
+
+            <div class="d-flex align-items-center gap-2 order-lg-3">
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn"
+                        aria-label="Ganti tema tampilan gelap atau terang"
+                        title="Ganti Tema (Midnight Obsidian / Ivory Pearl)">
+                    <svg id="themeIconSun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg id="themeIconMoon" class="d-none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+
+                <a href="#kontak" class="nav-cta-btn d-none d-sm-inline-flex">Hubungi Saya</a>
+
+                <button class="navbar-toggler navbar-toggler-luxury" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Buka menu navigasi">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <line x1="4" y1="7" x2="20" y2="7"></line>
+                        <line x1="4" y1="12" x2="20" y2="12"></line>
+                        <line x1="4" y1="17" x2="20" y2="17"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse justify-content-center order-lg-2 mt-3 mt-lg-0" id="navMenu">
+                <ul class="navbar-nav nav-pills-container align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link active" href="#profil" data-section="profil">Profil</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tentang" data-section="tentang">Tentang</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#pendidikan" data-section="pendidikan">Pendidikan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#keahlian" data-section="keahlian">Keahlian</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#proyek" data-section="proyek">Proyek</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#kontak" data-section="kontak">Kontak</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</div>
+
+<div class="page-layer">
+    <!-- Hero Section: Header Utama Simetris di Tengah -->
+    <header id="profil" class="hero-section">
+        <div class="luxury-container">
+            <div class="hero-glass-stage reveal-up">
+                <div class="hero-status-pill">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>Portofolio Web &bull; Spring Boot &amp; RESTful API</span>
+                </div>
+
+                <!-- Foto Profil Besar Tepat di Tengah -->
+                <div class="portrait-stage">
+                    <div class="portrait-ring-outer">
+                        <div class="portrait-ring-spinner" aria-hidden="true"></div>
+                        <div class="portrait-inner-mask">
+                            <img th:src="@{${profile.foto}}"
+                                 th:alt="'Foto profil ' + ${profile.nama}"
+                                 width="300" height="300"
+                                 decoding="async" fetchpriority="high"
+                                 class="profile-img">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="symmetric-line-ornament mb-3" aria-hidden="true">
+                    <span class="line-arm line-arm-left"></span>
+                    <span class="symmetric-diamond"></span>
+                    <span class="line-arm line-arm-right"></span>
+                </div>
+
+                <h1 class="hero-title" th:text="${profile.nama}">Nama Mahasiswa</h1>
+
+                <div class="hero-meta">
+                    <span class="meta-pill font-mono-tag">NIM: <strong th:text="${profile.nim}"></strong></span>
+                    <span class="meta-pill" th:text="${profile.programStudi}"></span>
+                </div>
+
+                <div class="hero-role-rotator" aria-live="polite">
+                    <span id="roleRotatorText">Backend Developer</span><span class="type-cursor" aria-hidden="true"></span>
+                </div>
+
+                <p class="hero-lead" th:text="${profile.deskripsi}"></p>
+
+                <!-- Tombol Aksi Utama -->
+                <div class="hero-actions">
+                    <a href="#keahlian" class="btn-luxury-primary">
+                        <span>Jelajahi Keahlian</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                    </a>
+                    <!-- Ganti atribut data-cv-url atau href dengan path file CV Anda, misal /files/CV-Marsha.pdf -->
+                    <a href="#cv-preview" id="downloadCvBtn" data-cv-url="" class="btn-luxury-ghost">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        <span>Unduh CV</span>
+                    </a>
+                    <a href="#proyek" class="btn-luxury-ghost">
+                        <span>Lihat Proyek</span>
+                    </a>
+                </div>
+
+                <!-- Tautan Media Sosial -->
+                <div class="social-links-row" aria-label="Tautan media sosial">
+                    <a class="social-icon-btn" th:href="${profile.github}" target="_blank" rel="noopener noreferrer" aria-label="Kunjungi profil GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+                    </a>
+                    <!-- Ganti href dengan URL LinkedIn Anda -->
+                    <a class="social-icon-btn" href="https://www.linkedin.com/in/marsha-alifiano-dafi-73a981304" target="_blank" rel="noopener noreferrer" aria-label="Kunjungi profil LinkedIn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                    </a>
+                    <a class="social-icon-btn" th:href="'mailto:' + ${profile.email}" aria-label="Kirim email langsung">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+                    </a>
+                </div>
+
+                <!-- Strip Statistik -->
+                <div class="hero-stats-strip">
+                    <div class="hero-stat-item">
+                        <div class="hero-stat-value" th:text="${#lists.size(skills)} + '+'">6+</div>
+                        <div class="hero-stat-label">Keahlian Teknis</div>
+                    </div>
+                    <div class="hero-stat-item">
+                        <div class="hero-stat-value" th:text="${#lists.size(projects)}">4</div>
+                        <div class="hero-stat-label">Proyek Terbangun</div>
+                    </div>
+                    <div class="hero-stat-item">
+                        <div class="hero-stat-value">REST API</div>
+                        <div class="hero-stat-label">Java Spring Boot</div>
+                    </div>
+                </div>
+
+                <!-- Indikator Scroll ke Bawah -->
+                <a href="#tentang" class="scroll-cue" aria-label="Gulir ke bagian Tentang Saya">
+                    <span>Gulir ke bawah</span>
+                    <svg class="scroll-cue-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main id="konten-utama" class="luxury-container pb-5">
+
+        <!-- Pembatas Simetris -->
+        <div class="section-divider symmetric-line-ornament" aria-hidden="true">
+            <span class="line-arm line-arm-left"></span>
+            <span class="symmetric-diamond"></span>
+            <span class="line-arm line-arm-right"></span>
+        </div>
+
+        <!-- Section 01: Tentang Saya (Dua Kolom Seimbang) -->
+        <section id="tentang" class="luxury-section">
+            <div class="section-header-centered reveal-up">
+                <div class="section-eyebrow">01 / Profil Singkat</div>
+                <h2 class="section-title">Tentang Saya</h2>
+                <p class="section-subtitle">Fokus pengembangan sistem backend yang rapi, terstruktur, dan siap dikembangkan.</p>
+            </div>
+
+            <div class="row g-4 align-items-stretch">
+                <div class="col-lg-6 reveal-up">
+                    <div class="luxury-card h-100">
+                        <div class="luxury-card-surface about-card-pad d-flex flex-column justify-content-between">
+                            <div>
+                                <h3 class="h4 fw-bold mb-3">Ringkasan &amp; Tujuan</h3>
+                                <p style="color: var(--text-secondary); margin-bottom: 1.25rem;" th:text="${profile.deskripsi}"></p>
+                                <p style="color: var(--text-secondary); margin-bottom: 0;">
+                                    Sebagai mahasiswa <strong style="color: var(--text-primary);" th:text="${profile.programStudi}"></strong>,
+                                    saya menaruh perhatian besar pada kode yang bersih, validasi data yang kuat, serta perancangan
+                                    endpoint API yang mudah diuji dan diintegrasikan dengan antarmuka modern.
+                                </p>
+                            </div>
+
+                            <div class="mt-4 pt-3" style="border-top: 1px solid var(--border-subtle);">
+                                <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between">
+                                    <span style="color: var(--text-muted); font-size: 0.94rem;">Fokus Saat Ini</span>
+                                    <span class="skill-level-badge level-menengah">Backend &amp; RESTful Service</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 reveal-up">
+                    <div class="luxury-card h-100">
+                        <div class="luxury-card-surface about-card-pad">
+                            <h3 class="h4 fw-bold mb-3">Nilai &amp; Sorotan Utama</h3>
+                            <div class="about-highlight-list">
+                                <div class="about-highlight-item">
+                                    <span class="about-icon-badge" aria-hidden="true">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+                                    </span>
+                                    <div>
+                                        <div class="about-highlight-title">Arsitektur Spring Boot Terstruktur</div>
+                                        <p class="about-highlight-desc">Memisahkan controller, service, dan model agar logika bisnis mudah dirawat.</p>
+                                    </div>
+                                </div>
+
+                                <div class="about-highlight-item">
+                                    <span class="about-icon-badge" aria-hidden="true">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                                    </span>
+                                    <div>
+                                        <div class="about-highlight-title">RESTful API &amp; Validasi Input</div>
+                                        <p class="about-highlight-desc">Menyediakan operasi CRUD lengkap dengan status HTTP dan pesan validasi yang jelas.</p>
+                                    </div>
+                                </div>
+
+                                <div class="about-highlight-item">
+                                    <span class="about-icon-badge" aria-hidden="true">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                                    </span>
+                                    <div>
+                                        <div class="about-highlight-title">Fondasi Basis Data &amp; Dokumentasi</div>
+                                        <p class="about-highlight-desc">Terbiasa merancang skema relasional serta mendokumentasikan pengujian endpoint API.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider symmetric-line-ornament" aria-hidden="true">
+            <span class="line-arm line-arm-left"></span>
+            <span class="symmetric-diamond"></span>
+            <span class="line-arm line-arm-right"></span>
+        </div>
+
+        <!-- Section 02: Pendidikan (Timeline Tengah Bergantian Kiri-Kanan) -->
+        <section id="pendidikan" class="luxury-section">
+            <div class="section-header-centered reveal-up">
+                <div class="section-eyebrow">02 / Akademik</div>
+                <h2 class="section-title">Pendidikan</h2>
+                <p class="section-subtitle">Jejak perjalanan akademik dari tingkat dasar hingga pendidikan tinggi.</p>
+            </div>
+
+            <div th:if="${#lists.isEmpty(profile.pendidikan)}" class="empty-state-box">
+                Data riwayat pendidikan belum tersedia.
+            </div>
+
+            <ul class="timeline-alternating" id="educationTimeline" th:unless="${#lists.isEmpty(profile.pendidikan)}">
+                <li class="timeline-entry reveal-up" th:each="edu, stat : ${profile.pendidikan}" th:attr="data-edu=${edu}">
+                    <span class="timeline-node-badge js-edu-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                    </span>
+                    <div class="luxury-card timeline-card">
+                        <div class="luxury-card-surface">
+                            <div style="position: relative; z-index: 2;">
+                                <span class="timeline-period d-none"></span>
+                                <span class="timeline-title" th:text="${edu}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <div class="section-divider symmetric-line-ornament" aria-hidden="true">
+            <span class="line-arm line-arm-left"></span>
+            <span class="symmetric-diamond"></span>
+            <span class="line-arm line-arm-right"></span>
+        </div>
+
+        <!-- Section 03: Keahlian (Header & Filter Rata Tengah + Kartu Mengambang Halus) -->
+        <section id="keahlian" class="luxury-section">
+            <div class="section-header-centered reveal-up">
+                <div class="section-eyebrow">03 / Kompetensi</div>
+                <h2 class="section-title">Keahlian</h2>
+                <p class="section-subtitle">Arahkan kursor atau klik kartu keahlian untuk melihat detail penguasaan dan teknologi terkait.</p>
+
+                <div class="floating-control-dock" role="tablist" aria-label="Filter tingkat keahlian">
+                    <button type="button" class="skill-filter-btn active" role="tab" aria-selected="true" data-filter="all">Semua</button>
+                    <button type="button" class="skill-filter-btn" role="tab" aria-selected="false" data-filter="Mahir">Mahir</button>
+                    <button type="button" class="skill-filter-btn" role="tab" aria-selected="false" data-filter="Menengah">Menengah</button>
+                    <button type="button" class="skill-filter-btn" role="tab" aria-selected="false" data-filter="Dasar">Dasar</button>
+                </div>
+            </div>
+
+            <div class="skills-floating-summary reveal-up">
+                <div class="d-flex align-items-center gap-2">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--accent-gold);" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    <span id="skillsSummaryText">Menampilkan seluruh keahlian aktif</span>
+                </div>
+                <span class="font-mono-tag fw-semibold" style="font-size: 0.92rem; color: var(--accent-emerald);" id="skillsCountLabel"
+                      th:text="${#lists.size(skills)} + ' Keahlian'">6 Keahlian</span>
+            </div>
+
+            <div class="row g-4" id="skillsGrid" th:unless="${#lists.isEmpty(skills)}">
+                <div class="col-md-6 col-xl-4 skill-col reveal-up"
+                     th:each="skill, stat : ${skills}"
+                     th:attr="data-skill-name=${skill.nama}, data-skill-level=${skill.tingkat}, data-skill-index=${stat.index}">
+                    <div class="skill-float-slot">
+                        <div class="luxury-card skill-card" tabindex="0" role="button" aria-expanded="false"
+                             th:attr="aria-label=${skill.nama} + ' - Tingkat ' + ${skill.tingkat}">
+                            <!-- Popover Mengambang Halus -->
+                            <div class="skill-floating-popover" aria-hidden="true">
+                                <div class="popover-head">
+                                    <span class="popover-title" th:text="${skill.nama}">Keahlian</span>
+                                    <span class="popover-pct js-popover-pct">74%</span>
+                                </div>
+                                <p class="popover-desc js-popover-desc">Kompetensi teknis dalam pengembangan aplikasi terstruktur.</p>
+                                <div class="popover-hint">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                                    <span>Klik atau tekan Enter untuk menyematkan sorotan</span>
+                                </div>
+                            </div>
+
+                            <div class="luxury-card-surface">
+                                <div class="skill-card-body">
+                                    <div class="skill-card-top">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="skill-icon-box js-skill-icon" aria-hidden="true">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                                            </div>
+                                            <div>
+                                                <div class="skill-name" th:text="${skill.nama}"></div>
+                                                <div class="skill-category-tag js-skill-category">Kompetensi Teknis</div>
+                                            </div>
+                                        </div>
+
+                                        <span class="skill-level-badge"
+                                              th:text="'Level: ' + ${skill.tingkat}"
+                                              th:classappend="${skill.tingkat == 'Mahir'} ? ' level-mahir' : (${skill.tingkat == 'Menengah'} ? ' level-menengah' : ' level-dasar')">
+                                        </span>
+                                    </div>
+
+                                    <div class="skill-meter-wrap">
+                                        <div class="skill-meter-meta">
+                                            <span>Tingkat Penguasaan</span>
+                                            <span class="font-mono-tag fw-bold js-skill-pct">74%</span>
+                                        </div>
+                                        <div class="skill-meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Tingkat penguasaan keahlian">
+                                            <div class="skill-meter-fill js-skill-bar"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty state saat filter tidak cocok / list kosong -->
+            <div class="empty-state-box mt-3 d-none" id="skillsEmptyState">
+                Tidak ada keahlian yang sesuai dengan filter tingkat yang dipilih.
+            </div>
+            <div class="empty-state-box mt-3" th:if="${#lists.isEmpty(skills)}">
+                Belum ada data keahlian yang ditambahkan.
+            </div>
+
+            <!-- Panel Sorotan Keahlian -->
+            <div class="skill-spotlight-panel" id="skillSpotlight" aria-live="polite">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                    <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span class="font-mono-tag fw-bold" style="color: var(--accent-gold); font-size: 0.9rem;" id="spotlightCategory">Sorotan Keahlian</span>
+                            <span class="skill-level-badge" id="spotlightLevelBadge">Menengah</span>
+                        </div>
+                        <h3 class="h4 fw-bold mb-2" id="spotlightTitle">Pilih Kartu Keahlian</h3>
+                        <p class="mb-3" style="color: var(--text-secondary); max-width: 760px;" id="spotlightDesc"></p>
+                        <div class="d-flex flex-wrap gap-2" id="spotlightTags"></div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="text-end">
+                            <div class="font-mono-tag fw-bold" style="font-size: 1.75rem; color: var(--accent-gold);" id="spotlightPct">0%</div>
+                            <div style="font-size: 0.86rem; color: var(--text-muted);">Estimasi Penguasaan</div>
+                        </div>
+                        <button type="button" class="copy-icon-btn" id="closeSpotlightBtn" aria-label="Tutup sorotan keahlian">
+                            Tutup &times;
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider symmetric-line-ornament" aria-hidden="true">
+            <span class="line-arm line-arm-left"></span>
+            <span class="symmetric-diamond"></span>
+            <span class="line-arm line-arm-right"></span>
+        </div>
+
+        <!-- Section 04: Proyek -->
+        <section id="proyek" class="luxury-section">
+            <div class="section-header-centered reveal-up">
+                <div class="section-eyebrow">04 / Portofolio Karya</div>
+                <h2 class="section-title">Proyek</h2>
+                <p class="section-subtitle">Kumpulan proyek backend, API, dan aplikasi web yang pernah dibangun.</p>
+            </div>
+
+            <div class="empty-state-box" th:if="${#lists.isEmpty(projects)}">
+                Belum ada proyek yang dipublikasikan saat ini.
+            </div>
+
+            <div class="row g-4" id="projectsGrid" th:unless="${#lists.isEmpty(projects)}">
+                <div class="col-md-6 col-xl-4 reveal-up" th:each="project, stat : ${projects}">
+                    <article class="luxury-card project-card"
+                             th:attr="data-project-title=${project.judul}, data-project-desc=${project.deskripsi}, data-project-tech=${project.teknologi}, data-project-num=${stat.count}">
+                        <div class="luxury-card-surface">
+                            <div class="project-card-inner">
+                                <div class="project-thumb js-project-thumb">
+                                    <span class="project-thumb-icon js-project-icon" aria-hidden="true">
+                                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                                    </span>
+                                    <span class="project-index" th:text="${stat.count < 10} ? 'PROYEK 0' + ${stat.count} : 'PROYEK ' + ${stat.count}">PROYEK 01</span>
+                                </div>
+
+                                <h3 class="project-title" th:text="${project.judul}"></h3>
+                                <p class="project-desc" th:text="${project.deskripsi}"></p>
+
+                                <div class="tech-chips-wrap js-tech-chips" th:attr="data-tech-raw=${project.teknologi}">
+                                    <span class="tech-chip" th:text="${project.teknologi}"></span>
+                                </div>
+
+                                <button type="button" class="project-detail-btn js-open-project-btn">
+                                    <span>Lihat Detail</span>
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider symmetric-line-ornament" aria-hidden="true">
+            <span class="line-arm line-arm-left"></span>
+            <span class="symmetric-diamond"></span>
+            <span class="line-arm line-arm-right"></span>
+        </div>
+
+        <!-- Section 05: Kontak -->
+        <section id="kontak" class="luxury-section">
+            <div class="section-header-centered reveal-up">
+                <div class="section-eyebrow">05 / Kolaborasi</div>
+                <h2 class="section-title">Kontak</h2>
+                <p class="section-subtitle">Terbuka untuk diskusi proyek backend, kolaborasi akademik, maupun peluang magang.</p>
+            </div>
+
+            <div class="row g-4 align-items-stretch">
+                <div class="col-lg-5 reveal-up">
+                    <div class="luxury-card h-100">
+                        <div class="luxury-card-surface contact-card-pad d-flex flex-column justify-content-between">
+                            <div>
+                                <h3 class="h4 fw-bold mb-2">Informasi Kontak</h3>
+                                <p class="mb-4" style="color: var(--text-secondary);">
+                                    Salin alamat email atau kunjungi profil GitHub untuk terhubung langsung.
+                                </p>
+
+                                <div class="contact-info-row">
+                                    <div class="overflow-hidden">
+                                        <div style="font-size: 0.82rem; color: var(--text-muted);" class="font-mono-tag">EMAIL</div>
+                                        <a class="contact-link" th:href="'mailto:' + ${profile.email}" th:text="${profile.email}"></a>
+                                    </div>
+                                    <button type="button" class="copy-icon-btn js-copy-btn" th:attr="data-copy=${profile.email}" aria-label="Salin alamat email">Salin</button>
+                                </div>
+
+                                <div class="contact-info-row">
+                                    <div class="overflow-hidden">
+                                        <div style="font-size: 0.82rem; color: var(--text-muted);" class="font-mono-tag">GITHUB</div>
+                                        <a class="contact-link" th:href="${profile.github}" target="_blank" rel="noopener noreferrer" th:text="${profile.github}"></a>
+                                    </div>
+                                    <button type="button" class="copy-icon-btn js-copy-btn" th:attr="data-copy=${profile.github}" aria-label="Salin tautan GitHub">Salin</button>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 pt-3" style="border-top: 1px solid var(--border-subtle); font-size: 0.92rem; color: var(--text-secondary);">
+                                Pesan dikirim melalui endpoint <code style="color: var(--accent-emerald);">POST /api/contact</code> Spring Boot.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7 reveal-up">
+                    <div class="luxury-card h-100">
+                        <div class="luxury-card-surface contact-card-pad">
+                            <h3 class="h4 fw-bold mb-3">Kirim Pesan</h3>
+                            <form id="contactForm" novalidate>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="nama" class="form-label luxury-label">Nama Lengkap</label>
+                                        <input type="text" id="nama" name="nama" class="form-control luxury-input"
+                                               placeholder="Masukkan nama Anda" autocomplete="name" required>
+                                        <div class="field-error-text" id="err-nama" aria-live="polite"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="email" class="form-label luxury-label">Alamat Email</label>
+                                        <input type="email" id="email" name="email" class="form-control luxury-input"
+                                               placeholder="nama@email.com" autocomplete="email" required>
+                                        <div class="field-error-text" id="err-email" aria-live="polite"></div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="pesan" class="form-label luxury-label">Pesan</label>
+                                        <textarea id="pesan" name="pesan" rows="4" class="form-control luxury-input"
+                                                  placeholder="Tuliskan pesan, pertanyaan, atau rencana kolaborasi..." required></textarea>
+                                        <div class="field-error-text" id="err-pesan" aria-live="polite"></div>
+                                    </div>
+                                    <div class="col-12 d-flex flex-wrap align-items-center gap-3 mt-2">
+                                        <button type="submit" class="btn-luxury-primary" id="contactSubmitBtn">
+                                            <span id="contactBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                                            <span id="contactBtnLabel">Kirim Pesan</span>
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                        </button>
+                                        <span style="font-size: 0.9rem; color: var(--text-muted);">Tervalidasi otomatis di klien &amp; server.</span>
+                                    </div>
+                                </div>
+                                <div id="contactStatus" class="mt-3" role="status" aria-live="polite"></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- Footer Rata Tengah -->
+<footer class="luxury-footer">
+    <div class="luxury-container">
+        <div class="symmetric-line-ornament mb-4" aria-hidden="true">
+            <span class="line-arm line-arm-left"></span>
+            <span class="symmetric-diamond"></span>
+            <span class="line-arm line-arm-right"></span>
+        </div>
+
+        <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+            <span class="brand-monogram" aria-hidden="true">MA</span>
+            <strong class="font-display fs-5" style="color: var(--text-primary);" th:text="${profile.nama}"></strong>
+        </div>
+
+        <nav class="footer-links-row" aria-label="Tautan cepat footer">
+            <a class="footer-nav-link" href="#profil">Profil</a>
+            <a class="footer-nav-link" href="#tentang">Tentang</a>
+            <a class="footer-nav-link" href="#pendidikan">Pendidikan</a>
+            <a class="footer-nav-link" href="#keahlian">Keahlian</a>
+            <a class="footer-nav-link" href="#proyek">Proyek</a>
+            <a class="footer-nav-link" href="#kontak">Kontak</a>
+        </nav>
+
+        <div class="social-links-row mb-4" aria-label="Media sosial footer">
+            <a class="social-icon-btn" th:href="${profile.github}" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+            </a>
+            <a class="social-icon-btn" href="https://www.linkedin.com/in/marsha-alifiano-dafi-73a981304" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+            </a>
+            <a class="social-icon-btn" th:href="'mailto:' + ${profile.email}" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+            </a>
+        </div>
+
+        <div class="mb-3">
+            <a href="#profil" class="btn-luxury-ghost" id="backToTopBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
+                <span>Kembali ke atas</span>
+            </a>
+        </div>
+
+        <p class="mb-0" style="font-size: 0.94rem; color: var(--text-muted);">
+            &copy; 2026 <span th:text="${profile.nama}"></span> &mdash; Portofolio Spring Boot &amp; RESTful API
+        </p>
+    </div>
+</footer>
+
+<!-- Modal Detail Proyek -->
+<div class="modal fade luxury-modal" id="projectDetailModal" tabindex="-1" aria-labelledby="projectModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <span class="project-index mb-2 d-inline-block" id="projectModalIndex">PROYEK 01</span>
+                    <h4 class="modal-title fw-bold mb-0" id="projectModalTitle">Detail Proyek</h4>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup modal proyek"></button>
+            </div>
+            <div class="modal-body">
+                <p id="projectModalDesc" style="color: var(--text-secondary); line-height: 1.72; font-size: 1.04rem;"></p>
+                <div class="mt-4">
+                    <div class="font-mono-tag fw-bold mb-2" style="font-size: 0.85rem; color: var(--accent-gold);">TEKNOLOGI YANG DIGUNAKAN</div>
+                    <div class="d-flex flex-wrap gap-2" id="projectModalTechs"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-luxury-ghost" data-bs-dismiss="modal">Tutup</button>
+                <a href="#kontak" class="btn-luxury-primary" id="projectContactJump">Diskusikan Proyek Ini</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Pratinjau & Cetak CV (Placeholder Mudah Diganti) -->
+<div class="modal fade luxury-modal" id="cvPreviewModal" tabindex="-1" aria-labelledby="cvModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <span class="project-index mb-2 d-inline-block">RINGKASAN CV</span>
+                    <h4 class="modal-title fw-bold mb-0" id="cvModalTitle" th:text="${profile.nama}">CV</h4>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup pratinjau CV"></button>
+            </div>
+            <div class="modal-body" id="cvPreviewBody">
+                <p style="color: var(--text-secondary);">
+                    <strong style="color: var(--text-primary);">NIM:</strong> <span th:text="${profile.nim}"></span> &bull;
+                    <strong style="color: var(--text-primary);">Program Studi:</strong> <span th:text="${profile.programStudi}"></span>
+                </p>
+                <p style="color: var(--text-secondary);" th:text="${profile.deskripsi}"></p>
+                <div id="cvDynamicSummary" class="mb-3"></div>
+                <div class="p-3 rounded-3 mb-0" style="background: var(--bg-pill); border: 1px solid var(--border-subtle); font-size: 0.92rem; color: var(--text-secondary);">
+                    Tip: Anda dapat langsung menyimpan ringkasan portofolio ini sebagai PDF melalui tombol cetak di bawah, atau mengganti tautan <code>data-cv-url</code> pada tombol <strong>Unduh CV</strong> di <code>index.html</code> dengan file PDF resmi Anda.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-luxury-ghost" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn-luxury-primary" id="printCvBtn">Cetak / Simpan sebagai PDF</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notifikasi -->
+<div class="luxury-toast" id="luxuryToast" role="status" aria-live="polite">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--accent-emerald);" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+    <span id="luxuryToastText">Berhasil disalin!</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/portfolio.js(v=4)}"></script>
+</body>
+</html>
