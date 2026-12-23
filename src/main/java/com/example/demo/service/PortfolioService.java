@@ -118,4 +118,15 @@ public class PortfolioService {
         messages.add(message);
         return message;
     }
+
+    public Optional<Skill> getSkillById(Long id) {
+        return skills.stream()
+                .filter(s -> s.getId().equals(id))
+                .findFirst();
+    }
+
+    public List<ContactMessage> getAllMessages() {
+        return messages;
+    }
+
 }
